@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.ir7110.wassel'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.ir7110.wassel"
+        minSdk 21
+        // 28 = full file access on old TVs (Android 7) without scoped-storage limits
+        targetSdk 28
+        versionCode 1
+        versionName "1.0"
+        resConfigs "ar", "en"
+    }
+
+    signingConfigs {
+        release {
+            // The keystore is NOT stored in the (public) repo.
+            // CI decodes it from the KEYSTORE_B64 secret, or creates a temporary one.
+            storeFile file(System.getenv("KEYSTORE_FILE") ?: "release.keystore")
+            storePassword System.getenv("KEYSTORE_PASS") ?: "waseel123"
+            keyAlias System.getenv("KEY_ALIAS") ?: "waseel"
+            keyPassword System.getenv("KEYSTORE_PASS") ?: "waseel123"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // tiny, Java 7 compatible QR encoder (works on old Android)
+    implementation 'com.google.zxing:core:3.3.3'
+}

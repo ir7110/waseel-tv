@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E1020">
+<title>وصيل — أرسلي للتلفزيون</title>
+<style>
+:root{--bg:#0E1020;--panel:#171A2E;--card:#1E2238;--line:#2A2F4D;--acc:#7C5CFF;--mint:#2EE6A8;--text:#F2F3F8;--sub:#9AA0B8;--red:#FF5C7A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif}
+body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+header{padding:calc(16px + env(safe-area-inset-top)) 18px 6px;display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--acc),var(--mint));display:grid;place-items:center;font-size:24px;flex:none}
+h1{font-size:20px;margin:0}
+.tv{color:var(--sub);font-size:13px;margin-top:2px}
+.tv b{color:var(--mint);font-weight:600}
+.err{margin:10px 16px;padding:12px 14px;border-radius:14px;background:#3a1626;color:#ffc2cf;font-size:14px;display:none;line-height:1.6}
+.tabs{display:flex;gap:8px;padding:10px 16px;position:sticky;top:0;background:var(--bg);z-index:5}
+.tab{flex:1;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--sub);font-size:15px;font-weight:700;font-family:inherit}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+section{padding:4px 16px;display:none}
+section.on{display:block}
+.drop{border:2px dashed var(--line);border-radius:22px;padding:18px 14px;background:var(--panel);text-align:center}
+.drop.over{border-color:var(--mint);background:#16243a}
+.drop p{color:var(--sub);font-size:13px;margin:10px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 10px;border-radius:16px;border:0;font-size:16px;font-weight:700;color:#fff;background:var(--card);font-family:inherit;cursor:pointer;width:100%}
+.btn.pri{background:var(--acc)}
+.btn.mint{background:var(--mint);color:#04241b}
+.btn.small{padding:10px 14px;font-size:14px;width:auto}
+.dest{display:flex;align-items:center;gap:8px;margin:14px 0 4px;color:var(--sub);font-size:14px}
+select,textarea,input[type=text]{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:16px;font-family:inherit;width:100%}
+select{flex:1}
+h3{font-size:15px;margin:20px 0 8px;color:var(--sub);font-weight:600}
+textarea{min-height:84px;resize:vertical}
+.item{background:var(--panel);border-radius:14px;padding:12px;margin-top:8px}
+.item .top{display:flex;align-items:center;gap:10px}
+.item .nm{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .st{color:var(--sub);font-size:12px;white-space:nowrap}
+.item.ok .st{color:var(--mint)} .item.bad .st{color:var(--red)}
+.x{background:none;border:0;color:var(--sub);font-size:18px;padding:0 4px;cursor:pointer}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--mint));transition:width .2s}
+.sum{display:none;margin-top:10px;padding:12px;border-radius:14px;background:#123129;color:var(--mint);font-size:14px;text-align:center}
+.crumb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--sub);margin:6px 0}
+.crumb a{color:var(--mint);text-decoration:none;font-weight:600}
+.tools{display:flex;gap:8px;margin:6px 0}
+.row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:var(--panel);margin-top:8px;cursor:pointer}
+.th{width:52px;height:52px;border-radius:10px;background:var(--card);display:grid;place-items:center;font-size:24px;overflow:hidden;flex:none}
+.th img{width:100%;height:100%;object-fit:cover}
+.meta{flex:1;min-width:0}
+.meta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.meta small{color:var(--sub);font-size:12px}
+.more{background:var(--card);border:0;color:var(--text);width:40px;height:40px;border-radius:12px;font-size:20px;flex:none}
+.empty{color:var(--sub);text-align:center;padding:40px 0}
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:20}
+.sheet.on{display:flex}
+.sheet .box{background:var(--panel);width:100%;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+.sheet .ttl{font-weight:700;margin:2px 4px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .opt{display:block;width:100%;text-align:right;background:var(--card);border:0;color:var(--text);padding:15px;border-radius:14px;margin-top:8px;font-size:16px;font-family:inherit}
+.sheet .opt.red{color:var(--red)}
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-size:14px;z-index:30;display:none;max-width:90%}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📺</div>
+  <div>
+    <h1>وصيل</h1>
+    <div class="tv" id="tv">يتصل بالتلفزيون…</div>
+  </div>
+</header>
+
+<div class="err" id="err"></div>
+
+<div class="tabs">
+  <button class="tab on" data-t="send">⬆️ إرسال</button>
+  <button class="tab" data-t="files">📂 ملفات التلفزيون</button>
+</div>
+
+<!-- SEND -->
+<section id="send" class="on">
+  <div class="drop" id="drop">
+    <div class="grid2">
+      <button class="btn pri" onclick="pick('pm')">🖼️ صور وفيديو</button>
+      <button class="btn mint" onclick="pick('pf')">📁 أي ملف</button>
+    </div>
+    <p>تقدرين تختارين أكثر من ملف مرة وحدة</p>
+  </div>
+  <input type="file" id="pm" accept="image/*,video/*" multiple>
+  <input type="file" id="pf" multiple>
+
+  <div class="dest">
+    <span>يتحفظ في:</span>
+    <select id="dest"></select>
+  </div>
+
+  <div id="queue"></div>
+  <div class="sum" id="sum"></div>
+
+  <h3>📝 أرسلي نص أو رابط (يطلع على الشاشة)</h3>
+  <textarea id="txt" placeholder="الصقي رابط يوتيوب، أو اكتبي أي شي…"></textarea>
+  <button class="btn" style="margin-top:8px" onclick="sendText()">إرسال للتلفزيون ✈️</button>
+</section>
+
+<!-- FILES -->
+<section id="files">
+  <div class="crumb" id="crumb"></div>
+  <div class="tools">
+    <button class="btn small" onclick="newFolder()">＋ مجلد جديد</button>
+    <button class="btn small" onclick="loadList()">↻ تحديث</button>
+  </div>
+  <div id="list"></div>
+</section>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
+  <div class="box">
+    <div class="ttl" id="sheetTtl"></div>
+    <div id="sheetOpts"></div>
+    <button class="opt" onclick="closeSheet()" style="text-align:center;color:var(--sub)">إلغاء</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+let KEY = qs.get('k') || localStorage.getItem('wk') || '';
+if (qs.get('k')) { localStorage.setItem('wk', KEY); history.replaceState(null, '', '/'); }
+
+const ICON = {dir:'📁',image:'🖼️',video:'🎬',audio:'🎵',apk:'📦',text:'📝',pdf:'📕',other:'📄'};
+const q = o => Object.entries(o).map(([k,v]) => k + '=' + encodeURIComponent(v)).join('&');
+function hs(b){ if(b<1024) return b+' B'; b/=1024; if(b<1024) return b.toFixed(0)+' KB'; b/=1024; if(b<1024) return b.toFixed(1)+' MB'; return (b/1024).toFixed(2)+' GB'; }
+let toastT;
+function toast(m){ const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>t.style.display='none',2600); }
+function showErr(m){ const e=$('err'); if(!m){e.style.display='none';return;} e.textContent=m; e.style.display='block'; }
+
+async function api(path, opt = {}) {
+  opt.headers = Object.assign({'X-Key': KEY}, opt.headers || {});
+  let r;
+  try { r = await fetch(path, opt); }
+  catch (e) { throw new Error('ما قدرت أوصل للتلفزيون — تأكدي إن تطبيق وصيل مفتوح وإنكم على نفس الواي فاي'); }
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok || j.ok === false) throw new Error(j.error || ('خطأ ' + r.status));
+  return j;
+}
+
+// ---------- tabs
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === b.dataset.t));
+  if (b.dataset.t === 'files') loadList();
+});
+
+// ---------- info + folders
+async function info(){
+  try {
+    const j = await api('/api/info');
+    $('tv').innerHTML = '';
+    $('tv').append('متصلة بـ ');
+    const b = document.createElement('b'); b.textContent = j.name; $('tv').append(b);
+    $('tv').append(' · الفاضي ' + hs(j.free));
+    showErr('');
+  } catch (e) { $('tv').textContent = 'غير متصلة'; showErr(e.message); }
+}
+async function loadFolders(sel){
+  const s = $('dest'); const keep = sel !== undefined ? sel : s.value;
+  let f = [];
+  try { f = (await api('/api/folders')).folders; } catch (e) {}
+  s.innerHTML = '';
+  const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; s.append(o); };
+  add('__auto', '✨ ترتيب تلقائي (صور / فيديو / ملفات…)');
+  add('', '🏠 الرئيسية');
+  f.forEach(x => add(x, '📁 ' + x.split('/').join(' › ')));
+  add('__new', '＋ مجلد جديد…');
+  s.value = [...s.options].some(o => o.value === keep) ? keep : '__auto';
+}
+$('dest').onchange = async () => {
+  if ($('dest').value !== '__new') return;
+  const n = prompt('اسم المجلد الجديد:');
+  if (!n || !n.trim()) { $('dest').value = '__auto'; return; }
+  try { await api('/api/mkdir?' + q({p:'', n:n.trim()}), {method:'POST'}); await loadFolders(n.trim()); toast('✅ انسوّى المجلد'); }
+  catch (e) { toast(e.message); $('dest').value = '__auto'; }
+};
+
+// ---------- upload queue (2 at a time: easy on the TV)
+const queue = []; let active = 0, okN = 0, badN = 0, photoN = 0;
+function pick(id){ $(id).click(); }
+['pm','pf'].forEach(id => $(id).onchange = e => { addFiles(e.target.files); e.target.value = ''; });
+
+const drop = $('drop');
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+function niceName(f){
+  // iPhone names every photo "image.jpg" – give it a real name
+  if (/^image\.(jpe?g|png|heic|gif)$/i.test(f.name)) {
+    const d = new Date(f.lastModified || Date.now()); const p = n => String(n).padStart(2,'0');
+    return 'IMG_' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '_' + (++photoN) + '.' + f.name.split('.').pop().toLowerCase();
+  }
+  return f.name;
+}
+
+function addFiles(list){
+  if (!list || !list.length) return;
+  $('sum').style.display = 'none';
+  const dest = $('dest').value === '__new' ? '__auto' : $('dest').value;
+  for (const f of list) {
+    const el = document.createElement('div'); el.className = 'item';
+    el.innerHTML = '<div class="top"><span class="nm"></span><span class="st">بالانتظار</span><button class="x" title="إلغاء">✕</button></div><div class="bar"><i></i></div>';
+    const name = niceName(f);
+    el.querySelector('.nm').textContent = name;
+    const it = {f, name, dest, el, bar: el.querySelector('.bar i'), st: el.querySelector('.st')};
+    el.querySelector('.x').onclick = () => { it.cancel = true; if (it.x) it.x.abort(); else { const i = queue.indexOf(it); if (i >= 0) queue.splice(i,1); fail(it, 'انلغى'); } };
+    $('queue').prepend(el);
+    queue.push(it);
+  }
+  wake(true);
+  pump();
+}
+
+function pump(){
+  while (active < 2 && queue.length) {
+    const it = queue.shift(); active++;
+    send(it).then(() => { active--; pump(); if (!active && !queue.length) allDone(); });
+  }
+}
+
+function send(it){
+  return new Promise(res => {
+    const x = new XMLHttpRequest(); it.x = x;
+    const t0 = Date.now();
+    x.open('POST', '/api/upload?' + q({p: it.dest, n: it.name}));
+    x.setRequestHeader('X-Key', KEY);
+    x.setRequestHeader('Content-Type', 'application/octet-stream');
+    x.upload.onprogress = e => {
+      if (!e.lengthComputable) return;
+      const p = e.loaded / e.total; it.bar.style.width = (p * 100).toFixed(1) + '%';
+      const sp = e.loaded / Math.max(0.5, (Date.now() - t0) / 1000);
+      it.st.textContent = Math.round(p * 100) + '% · ' + hs(sp) + '/ث';
+    };
+    x.onload = () => {
+      let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status === 200 && j.ok) { it.bar.style.width = '100%'; it.st.textContent = '✅ وصل'; it.el.classList.add('ok'); okN++; }
+      else fail(it, j.error || ('خطأ ' + x.status));
+      res();
+    };
+    x.onerror = () => { fail(it, 'انقطع الاتصال'); res(); };
+    x.onabort = () => { fail(it, 'انلغى'); res(); };
+    x.send(it.f);
+  });
+}
+function fail(it, m){ it.st.textContent = '❌ ' + m; it.el.classList.add('bad'); badN++; }
+
+function allDone(){
+  wake(false);
+  const s = $('sum');
+  s.textContent = badN ? ('وصل ' + okN + ' · ما وصل ' + badN) : ('✅ وصل كل شي للتلفزيون (' + okN + ')');
+  s.style.display = 'block';
+  okN = badN = 0;
+  info(); loadFolders();
+}
+
+// keep the phone screen awake while sending
+let lock = null;
+async function wake(on){
+  try {
+    if (on && !lock && navigator.wakeLock) lock = await navigator.wakeLock.request('screen');
+    if (!on && lock) { await lock.release(); lock = null; }
+  } catch (e) {}
+}
+window.addEventListener('beforeunload', e => { if (active || queue.length) { e.preventDefault(); e.returnValue = ''; } });
+
+async function sendText(){
+  const t = $('txt').value.trim();
+  if (!t) return toast('اكتبي شي أول');
+  try { await api('/api/text', {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:t}); $('txt').value=''; toast('✅ طلع على التلفزيون'); }
+  catch (e) { toast(e.message); }
+}
+
+// ---------- TV files
+let cur = '';
+async function loadList(){
+  const L = $('list');
+  try {
+    const j = await api('/api/list?' + q({p: cur}));
+    cur = j.path;
+    crumb();
+    L.innerHTML = '';
+    if (!j.items.length) { L.innerHTML = '<div class="empty">ما فيه شي هنا</div>'; return; }
+    for (const it of j.items) {
+      const path = cur ? cur + '/' + it.n : it.n;
+      const row = document.createElement('div'); row.className = 'row';
+      const th = document.createElement('div'); th.className = 'th';
+      if (it.k === 'image') { const im = document.createElement('img'); im.loading = 'lazy'; im.src = '/thumb?' + q({p: path, k: KEY}); im.onerror = () => { th.textContent = ICON.image; }; th.append(im); }
+      else th.textContent = ICON[it.k] || ICON.other;
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const b = document.createElement('b'); b.textContent = it.n;
+      const sm = document.createElement('small'); sm.textContent = it.d ? 'مجلد' : (hs(it.s) + ' · ' + new Date(it.m).toLocaleDateString('ar-SA-u-nu-latn'));
+      meta.append(b, sm);
+      const more = document.createElement('button'); more.className = 'more'; more.textContent = '⋯';
+      more.onclick = e => { e.stopPropagation(); actions(it, path); };
+      row.append(th, meta, more);
+      row.onclick = () => it.d ? (cur = path, loadList()) : actions(it, path);
+      L.append(row);
+    }
+  } catch (e) { L.innerHTML = ''; const d = document.createElement('div'); d.className = 'empty'; d.textContent = e.message; L.append(d); }
+}
+function crumb(){
+  const c = $('crumb'); c.innerHTML = '';
+  const a = (t, p) => { const x = document.createElement('a'); x.href = '#'; x.textContent = t; x.onclick = e => { e.preventDefault(); cur = p; loadList(); }; c.append(x); };
+  a('🏠 الرئيسية', '');
+  let acc = '';
+  if (cur) cur.split('/').forEach(part => { acc = acc ? acc + '/' + part : part; c.append(' › '); a(part, acc); });
+}
+async function newFolder(){
+  const n = prompt('اسم المجلد الجديد:'); if (!n || !n.trim()) return;
+  try { await api('/api/mkdir?' + q({p: cur, n: n.trim()}), {method:'POST'}); loadList(); loadFolders(); }
+  catch (e) { toast(e.message); }
+}
+
+function actions(it, path){
+  const opts = [];
+  if (!it.d) {
+    opts.push(['📺 اعرضه على التلفزيون', async () => { await api('/api/show?' + q({p: path}), {method:'POST'}); toast('✅ انفتح على التلفزيون'); }]);
+    opts.push(['👀 افتحه بالجوال', () => window.open('/dl?' + q({p: path, inline: 1, k: KEY}), '_blank')]);
+    opts.push(['⬇️ نزّله على الجوال', () => { const a = document.createElement('a'); a.href = '/dl?' + q({p: path, k: KEY}); a.download = it.n; document.body.append(a); a.click(); a.remove(); }]);
+  } else {
+    opts.push(['📂 افتح المجلد', () => { cur = path; loadList(); }]);
+  }
+  opts.push(['✏️ إعادة تسمية', async () => {
+    const n = prompt('الاسم الجديد:', it.n); if (!n || !n.trim() || n === it.n) return;
+    await api('/api/rename?' + q({p: path, n: n.trim()}), {method:'POST'}); loadList(); loadFolders();
+  }]);
+  opts.push(['📂 نقل إلى مجلد', () => moveSheet(it, path)]);
+  opts.push(['🗑️ حذف', async () => {
+    if (!confirm('تبين تحذفين «' + it.n + '»؟ ما يرجع.')) return;
+    await api('/api/delete?' + q({p: path}), {method:'POST'}); toast('انحذف'); loadList(); loadFolders(); info();
+  }, 'red']);
+  openSheet(it.n, opts);
+}
+async function moveSheet(it, path){
+  let f = [];
+  try { f = (await api('/api/folders')).folders; } catch (e) { return toast(e.message); }
+  const opts = [['🏠 الرئيسية', '']].concat(f.filter(x => !(it.d && (x === path || x.startsWith(path + '/')))).map(x => ['📁 ' + x.split('/').join(' › '), x]));
+  openSheet('انقلي «' + it.n + '» إلى:', opts.map(([t, to]) => [t, async () => {
+    await api('/api/move?' + q({p: path, to}), {method:'POST'}); toast('✅ انتقل'); loadList();
+  }]));
+}
+function openSheet(title, opts){
+  $('sheetTtl').textContent = title;
+  const box = $('sheetOpts'); box.innerHTML = '';
+  for (const [t, fn, cls] of opts) {
+    const b = document.createElement('button'); b.className = 'opt' + (cls ? ' ' + cls : ''); b.textContent = t;
+    b.onclick = async () => { closeSheet(); try { await fn(); } catch (e) { toast(e.message); } };
+    box.append(b);
+  }
+  $('sheet').classList.add('on');
+}
+function closeSheet(){ $('sheet').classList.remove('on'); }
+
+info(); loadFolders();
+setInterval(info, 20000);
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وصيل</title>
+<style>
+body{margin:0;background:#0E1020;color:#F2F3F8;font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;text-align:center;padding:48px 22px}
+p{color:#9AA0B8;line-height:1.7}
+input{font-size:22px;padding:14px;border-radius:14px;border:0;width:180px;text-align:center;letter-spacing:4px}
+button{font-size:18px;padding:14px 24px;border-radius:14px;border:0;background:#7C5CFF;color:#fff;font-weight:700;margin-top:12px}
+</style>
+</head>
+<body>
+<div style="font-size:64px">📺</div>
+<h2>افتحي تطبيق «وصيل» على التلفزيون</h2>
+<p>وصوّري الباركود اللي على الشاشة بكاميرا الجوال<br>أو اكتبي الرمز المكتوب تحت الباركود:</p>
+<form onsubmit="location.href='/?k='+encodeURIComponent(document.getElementById('c').value.trim().toLowerCase());return false">
+<input id="c" placeholder="الرمز" autocomplete="off" autocapitalize="off"><br>
+<button>دخول</button>
+</form>
+</body>
+</html>

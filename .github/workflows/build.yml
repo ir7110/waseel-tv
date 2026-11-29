@@ -1,0 +1,57 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > app/release.keystore
+            echo "Using saved keystore (updates install over the old version)"
+          else
+            keytool -genkeypair -v -keystore app/release.keystore -alias waseel \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass waseel123 -keypass waseel123 -dname "CN=Waseel TV"
+            echo "::warning::No KEYSTORE_B64 secret - temporary key used"
+          fi
+
+      - name: Build
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Rename
+        run: cp app/build/outputs/apk/release/app-release.apk WaseelTV.apk && ls -la WaseelTV.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WaseelTV-apk
+          path: WaseelTV.apk
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Waseel TV v1.0.${{ github.run_number }}
+          files: WaseelTV.apk
+          make_latest: true
